@@ -4,11 +4,12 @@
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="lib/leaflet.css">
 <script src="lib/leaflet.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 
 <style>
 :root{color-scheme:light only;--bg:#fbfbf8;--ink:#141821;--mute:#5d6573;--line:#dfe1e5;--sea:#eef3f6;--mag:#c4007a;--card:#fff}
 *{box-sizing:border-box;min-width:0}
+.brand{display:flex;align-items:center;gap:4px}.brand img{height:70px;width:auto}.brand h1{font:700 44px/1 'Courier Prime','Courier New',Courier,monospace;letter-spacing:-.01em;margin:0}
 .ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0;font-size:14px;line-height:1.4}
 .ov>div{padding:10px max(3vw,16px) 12px;border-left:1px solid var(--line)}.ov>div:first-child{border-left:0}.ov b{display:block;font:700 13px Archivo,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;margin-bottom:3px}
 .filters{margin:12px max(3vw,16px);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;display:grid;gap:7px;background:var(--card)}
@@ -63,8 +64,8 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 @media(max-width:600px){.legend{display:none}.layers{max-width:170px;font-size:13px}}
 </style></head><body>
 <header>
-<img src="logo.svg" alt="" style="height:76px;width:auto;flex:none">
-<div><h1>Indy</h1></div>
+<div class="brand"><img src="logo.svg" alt=""><h1>Indy</h1></div>
+<div></div>
 <div class="figs"><div><b id="fN">–</b><span>wreck records</span></div><div><b id="fL">–</b><span>treasure leads</span></div><div><b id="fO">–</b><span>no recovery on record</span></div></div>
 </header>
 <section class="ov">

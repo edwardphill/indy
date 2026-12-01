@@ -1,62 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" width="160" height="200" aria-label="Indy">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 130" width="200" height="130" aria-label="Fedora">
   <defs>
-    <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a38"/><stop offset=".55" stop-color="#7a4f26"/><stop offset="1" stop-color="#52311a"/></linearGradient>
-    <linearGradient id="brimg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d6133"/><stop offset="1" stop-color="#4a2c13"/></linearGradient>
-    <linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2210"/><stop offset="1" stop-color="#5c3a1c"/></linearGradient>
-    <linearGradient id="lace" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a180b"/><stop offset=".5" stop-color="#7a5230"/><stop offset="1" stop-color="#2a180b"/></linearGradient>
-    <pattern id="plait" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#5c3a1c"/><path d="M0 3h6" stroke="#2a180b" stroke-width="1.6"/></pattern>
+    <linearGradient id="felt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3617"/><stop offset=".3" stop-color="#8d5f30"/><stop offset=".7" stop-color="#9a6a37"/><stop offset="1" stop-color="#5a3617"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07d47"/><stop offset="1" stop-color="#6e4621"/></linearGradient>
+    <linearGradient id="brimTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5733e"/><stop offset="1" stop-color="#6a4320"/></linearGradient>
+    <linearGradient id="brimUnder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1a0a"/><stop offset="1" stop-color="#4e3016"/></linearGradient>
+    <radialGradient id="dimple" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#2e1a0a" stop-opacity=".8"/><stop offset="1" stop-color="#2e1a0a" stop-opacity="0"/></radialGradient>
   </defs>
-
-  <!-- Courier-style typewriter I: thin stem, wide bracketed slab serifs, soft ink edges -->
-  <g fill="#1d1a16">
-    <path d="M38 42h74v9H92c-2 0-4 1-4 3v88c0 2 2 3 4 3h20v9H38v-9h20c2 0 4-1 4-3V54c0-2-2-3-4-3H38z"/>
-    <path d="M38 42h74v9H92c-2 0-4 1-4 3v88c0 2 2 3 4 3h20v9H38v-9h20c2 0 4-1 4-3V54c0-2-2-3-4-3H38z" fill="none" stroke="#1d1a16" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/>
-  </g>
-  <!-- ribbon-ink highlight on the stem -->
-  <path d="M80 56v84" stroke="#3b3631" stroke-width="1.5" opacity=".45"/>
-
-  <!-- bullwhip, coiled in four loops and lying flat at the base, handle to the right -->
-  <g transform="translate(78 176)">
-    <ellipse cx="0" cy="0" rx="40" ry="13" fill="none" stroke="#2a180b" stroke-width="5"/>
-    <ellipse cx="0" cy="0" rx="40" ry="13" fill="none" stroke="url(#plait)" stroke-width="3.2"/>
-    <ellipse cx="-2" cy="-1" rx="32" ry="10" fill="none" stroke="#2a180b" stroke-width="4.6"/>
-    <ellipse cx="-2" cy="-1" rx="32" ry="10" fill="none" stroke="url(#plait)" stroke-width="2.8"/>
-    <ellipse cx="-4" cy="-2" rx="24" ry="7.5" fill="none" stroke="#2a180b" stroke-width="4.2"/>
-    <ellipse cx="-4" cy="-2" rx="24" ry="7.5" fill="none" stroke="url(#plait)" stroke-width="2.4"/>
-    <ellipse cx="-6" cy="-3" rx="16" ry="5" fill="none" stroke="#2a180b" stroke-width="3.6"/>
-    <ellipse cx="-6" cy="-3" rx="16" ry="5" fill="none" stroke="url(#plait)" stroke-width="2"/>
-    <!-- the fall and cracker trailing out of the coil -->
-    <path d="M38 6c10-2 16-8 22-14 4-4 7-7 11-6" fill="none" stroke="#2a180b" stroke-width="3" stroke-linecap="round"/>
-    <path d="M38 6c10-2 16-8 22-14 4-4 7-7 11-6" fill="none" stroke="#6b4423" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M71-14c3 0 5-2 8-4" fill="none" stroke="#2a180b" stroke-width="1.2" stroke-linecap="round"/>
-    <!-- handle, resting across the front of the coil -->
-    <g transform="translate(-36 4) rotate(-12)">
-      <rect x="-3" y="-4.5" width="40" height="9" rx="4" fill="#1d1a16"/>
-      <rect x="-1" y="-3" width="36" height="6" rx="3" fill="url(#lace)"/>
-      <path d="M4-4v8M9-4v8M14-4v8M19-4v8M24-4v8" stroke="#1d1a16" stroke-width="1.2"/>
-      <circle cx="-3" cy="0" r="4" fill="#3b2a18" stroke="#1d1a16" stroke-width="1.2"/>
-      <path d="M36-2.5h4a2.5 2.5 0 0 1 0 5h-4" fill="#6b4423" stroke="#1d1a16" stroke-width="1.2"/>
-    </g>
-  </g>
-
-  <!-- fedora hung on the top-right serif, tilted back and to the side as a hat falls -->
-  <g transform="translate(112 44) rotate(-28)">
-    <!-- underside of the brim, seen because the hat tips toward us -->
-    <path d="M-44 10c4-9 22-14 44-14s40 5 44 14c-3 7-21 11-44 11S-41 17-44 10z" fill="url(#under)"/>
-    <!-- brim top, snapped down in front, curled up at the back -->
-    <path d="M-44 10c6-10 22-16 44-16 23 0 38 6 44 16 2 3 1 6-2 6-6 0-14-5-16-7-8-3-16-4-26-4S-9 6-17 9c-2 2-10 7-16 7-3 0-4-3-2-6z" fill="url(#brimg)"/>
-    <path d="M-30 8c8-3 18-5 30-5s22 2 30 5" fill="none" stroke="#b58a52" stroke-width="1.2" opacity=".5"/>
-    <!-- crown: tall, with the front pinch and the centre dent -->
-    <path d="M-24 6c-4-12-2-28 6-36 5-5 14-7 18-7s13 2 18 7c8 8 10 24 6 36-7 3-17 4-24 4s-17-1-24-4z" fill="url(#crown)"/>
-    <path d="M-12-30c4-6 20-6 24 0-2 6-8 10-12 10s-10-4-12-10z" fill="#4e2f16" opacity=".75"/>
-    <path d="M-6-32c2 8 1 20-3 30" fill="none" stroke="#3a2210" stroke-width="2" opacity=".55"/>
-    <path d="M6-32c-2 8-1 20 3 30" fill="none" stroke="#3a2210" stroke-width="2" opacity=".55"/>
-    <path d="M-18-8c2-8 6-16 10-20" fill="none" stroke="#b58a52" stroke-width="1.5" opacity=".35"/>
-    <!-- grosgrain band with a small bow at the side -->
-    <path d="M-24 6c7 3 17 4 24 4s17-1 24-4v-7c-7 3-17 4-24 4S-17 2-24-1z" fill="#2a180b"/>
-    <path d="M-24 2.5c7 3 17 4 24 4s17-1 24-4" fill="none" stroke="#1a0f05" stroke-width="1" opacity=".7"/>
-    <path d="M14 3c3-2 6-2 8 0-2 3-6 3-8 0z" fill="#3b2a18" stroke="#1a0f05" stroke-width=".8"/>
-    <!-- stitched brim edge -->
-    <path d="M-42 11c6-9 21-14 42-14s36 5 42 14" fill="none" stroke="#2a180b" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/>
+  <g transform="translate(96 66) rotate(-26)">
+    <path d="M-90-4c20 16 54 28 90 28s70-12 90-28c-2 8-8 12-14 14-24 10-50 16-76 16s-52-6-76-16c-6-2-12-6-14-14z" fill="url(#brimUnder)"/>
+    <path d="M-90-4c-4-5-2-10 4-9 20 4 34 10 46 18 12 7 26 10 40 10s28-3 40-10c12-8 26-14 46-18 6-1 8 4 4 9-20 16-54 28-90 28S-70 12-90-4z" fill="url(#brimTop)"/>
+    <path d="M-86-10c8 0 18 3 26 8" fill="none" stroke="#d0a06a" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+    <path d="M86-10c-8 0-18 3-26 8" fill="none" stroke="#d0a06a" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+    <path d="M-84-6c20 12 50 24 84 24s64-12 84-24" fill="none" stroke="#2a180b" stroke-width="1" stroke-dasharray="2.5 2.5" opacity=".5"/>
+    <path d="M-50 14c-4-20-4-44 4-62 2-5 8-8 14-9 10-2 22-3 32-3s22 1 32 3c6 1 12 4 14 9 8 18 8 42 4 62-14 5-32 7-50 7s-36-2-50-7z" fill="url(#felt)"/>
+    <path d="M-34-56c10-4 22-6 34-6s24 2 34 6c-6 5-18 8-34 8s-28-3-34-8z" fill="url(#top)"/>
+    <path d="M-34-56c10-4 22-6 34-6s24 2 34 6" fill="none" stroke="#c8965c" stroke-width="1.5" opacity=".5"/>
+    <path d="M0-54c-2 10-2 20 0 34" fill="none" stroke="#2e1a0a" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+    <ellipse cx="-22" cy="-34" rx="12" ry="18" fill="url(#dimple)" transform="rotate(-10 -22 -34)"/>
+    <ellipse cx="22" cy="-34" rx="12" ry="18" fill="url(#dimple)" transform="rotate(10 22 -34)"/>
+    <path d="M-30-50c-4 10-5 22-2 36" fill="none" stroke="#2e1a0a" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+    <path d="M30-50c4 10 5 22 2 36" fill="none" stroke="#2e1a0a" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+    <path d="M40-50c6 16 7 34 5 54" fill="none" stroke="#c8965c" stroke-width="2.5" stroke-linecap="round" opacity=".3"/>
+    <path d="M-50 14c14 5 32 7 50 7s36-2 50-7V2c-14 5-32 7-50 7S-36 7-50 2z" fill="#2a180b"/>
+    <path d="M-50 8c14 5 32 7 50 7s36-2 50-7" fill="none" stroke="#120a04" stroke-width="1.2" opacity=".6"/>
+    <path d="M-40 6c-5-3-10-2-13 2 3 4 8 5 13 2z" fill="#3b2a18" stroke="#120a04" stroke-width="1"/>
+    <path d="M-52 16c14 6 34 9 52 9s38-3 52-9c-14 2-34 4-52 4s-38-2-52-4z" fill="#2a180b" opacity=".5"/>
   </g>
 </svg>
