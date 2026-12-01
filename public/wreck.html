@@ -3,14 +3,14 @@
 <title>Wreck · Indy</title>
 <link rel="icon" href="/logo.svg">
 <link rel="stylesheet" href="/lib/leaflet.css"><script src="/lib/leaflet.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light only;--bg:#fbfbf8;--ink:#141821;--mute:#5d6573;--line:#dfe1e5;--sea:#eef3f6;--mag:#c4007a;--card:#fff;--hat:#6b4423}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .top{display:flex;align-items:center;gap:14px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line)}
-.top img{height:44px;width:auto}.top a.home{font:700 20px Archivo,sans-serif;text-decoration:none}.top .m{color:var(--mute);font-size:14px}
+.top .brand{display:flex;align-items:center;gap:2px;text-decoration:none}.top img{height:46px;width:auto}.top .brand span{font:700 28px/1 'Courier Prime','Courier New',Courier,monospace}.top .m{color:var(--mute);font-size:14px}
 main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 60px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 h1{font:700 clamp(26px,3.4vw,40px)/1.05 Archivo,sans-serif;margin:0 0 4px;text-wrap:balance}
@@ -44,7 +44,7 @@ form.note{display:grid;gap:8px}form.note .row{display:grid;grid-template-columns
 .msg{color:var(--mag);font-size:14px;min-height:1.2em}
 .empty{color:var(--mute);padding:14px 0}
 </style></head><body>
-<div class="top"><a href="/"><img src="/logo.svg" alt=""></a><div><a class="home" href="/">Indy</a><div class="m">Working notes on one wreck</div></div></div>
+<div class="top"><a href="/" class="brand"><img src="/logo.svg" alt=""><span>Indy</span></a><div class="m">Working notes on one wreck</div></div>
 <main>
 <section>
 <div id="rec"><h1>Loading…</h1></div>
