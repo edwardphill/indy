@@ -1,0 +1,9 @@
+{
+  "name": "indy",
+  "private": true,
+  "type": "module",
+  "description": "Indy: wreck map with working notes per site.",
+  "scripts": { "test": "node tests/api.test.mjs", "dev": "node tests/dev-server.mjs" },
+  "dependencies": { "postgres": "^3.4.5" },
+  "engines": { "node": "22.x" }
+}

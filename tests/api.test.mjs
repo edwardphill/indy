@@ -1,0 +1,42 @@
+// End-to-end test of sign-in and notes against a local Postgres. PG="-h localhost -U postgres indy_test" node tests/api.test.mjs
+import assert from "node:assert/strict";
+import { usePsql } from "./pg-adapter.mjs";
+usePsql((process.env.PG || "-h localhost -U postgres indy_test").split(" "));
+const auth = (await import("../api/auth.js")).default, notes = (await import("../api/notes.js")).default;
+async function hit(fn, method, { query = {}, body, token } = {}) {
+  let out; const res = { setHeader() {}, status: (s) => ({ json: (j) => { out = { status: s, ...j }; } }) };
+  await fn({ method, headers: { authorization: token ? "Bearer " + token : "", "x-forwarded-for": "1.2.3.4" }, query, body: body ? JSON.stringify(body) : "", socket: {} }, res);
+  return out;
+}
+const a = await hit(auth, "POST", { body: { type: "guest", name: "  Edward  Hill " } });
+assert.equal(a.status, 200); assert.equal(a.user.name, "Edward Hill"); assert.ok(a.token);
+const b = await hit(auth, "POST", { body: { type: "guest", name: "Kyle" } });
+assert.equal((await hit(notes, "POST", { body: { op: "note", wreck: "3465", body: "Laurentic: 25 bars unaccounted for." } })).status, 401, "posting needs a name");
+assert.equal((await hit(notes, "POST", { token: a.token, body: { op: "note", wreck: "bad id", body: "x" } })).status, 400);
+assert.equal((await hit(notes, "POST", { token: a.token, body: { op: "note", wreck: "3465", body: "spam", website: "http://bot" } })).status, 200, "honeypot drops silently");
+const n = await hit(notes, "POST", { token: a.token, body: { op: "note", wreck: "3465", kind: "source", body: "Laurentic: 25 bars unaccounted for.", link: "https://example.org/laurentic" } });
+assert.equal(n.status, 200); assert.ok(n.id);
+assert.equal((await hit(notes, "POST", { token: a.token, body: { op: "note", wreck: "3465", body: "x", link: "javascript:alert(1)" } })).status, 400, "bad link refused");
+await hit(notes, "POST", { token: b.token, body: { op: "note", wreck: "US-2879", body: "Central America: Columbus-America found her in 1987." } });
+let g = await hit(notes, "GET", { query: { wreck: "3465" }, token: b.token });
+assert.equal(g.notes.length, 1); assert.equal(g.notes[0].author, "Edward Hill"); assert.equal(g.notes[0].kind, "source"); assert.equal(g.notes[0].mine, false);
+const l = await hit(notes, "POST", { token: b.token, body: { op: "like", id: n.id } }); assert.deepEqual([l.liked, l.likes], [true, 1]);
+const l2 = await hit(notes, "POST", { token: b.token, body: { op: "like", id: n.id } }); assert.deepEqual([l2.liked, l2.likes], [false, 0], "like toggles off");
+await hit(notes, "POST", { token: b.token, body: { op: "like", id: n.id } });
+await hit(notes, "POST", { token: a.token, body: { op: "work", wreck: "3465", on: true } });
+g = await hit(notes, "GET", { query: { wreck: "3465" }, token: a.token });
+assert.equal(g.notes[0].likes, 1); assert.equal(g.notes[0].liked, false); assert.equal(g.notes[0].mine, true);
+assert.deepEqual(g.workers.map((w) => [w.name, w.me]), [["Edward Hill", true]]);
+const rc = await hit(notes, "GET", { query: { op: "recent" } }); assert.equal(rc.notes.length, 2); assert.equal(rc.notes[0].wreck, "US-2879");
+const c = await hit(notes, "GET", { query: { op: "counts" } }); assert.deepEqual(c.counts, { "3465": 1, "US-2879": 1 });
+assert.equal((await hit(notes, "POST", { token: b.token, body: { op: "remove", id: n.id } })).status, 403, "only the author removes");
+assert.equal((await hit(notes, "POST", { token: b.token, body: { op: "report", id: n.id, reason: "wrong wreck" } })).status, 200);
+assert.equal((await hit(notes, "POST", { token: b.token, body: { op: "mod", id: n.id, action: "hide" } })).status, 403, "mod is admin only");
+process.env.ADMIN_IDS = b.user.id;
+assert.equal((await hit(notes, "POST", { token: b.token, body: { op: "mod", id: n.id, action: "hide" } })).status, 200);
+assert.equal((await hit(notes, "GET", { query: { wreck: "3465" } })).notes.length, 0, "hidden notes are gone for readers");
+assert.equal((await hit(notes, "GET", { query: { wreck: "3465" }, token: b.token })).notes[0].hidden, true, "admins still see them");
+const rn = await hit(auth, "POST", { token: a.token, body: { type: "rename", name: "Ed" } }); assert.equal(rn.user.name, "Ed");
+await hit(auth, "POST", { token: a.token, body: { type: "signout" } });
+assert.equal((await hit(auth, "GET", { token: a.token })).user, null, "signed out");
+console.log("api tests passed");

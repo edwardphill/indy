@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/wreck/:id", "destination": "/wreck.html" }
+  ],
+  "headers": [
+    { "source": "/d/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+    { "source": "/wrecks.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ]
+}

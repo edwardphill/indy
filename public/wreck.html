@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wreck · Indy</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/lib/leaflet.css"><script src="/lib/leaflet.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#0d1117);--ink:light-dark(#141821,#e7e9ee);--mute:light-dark(#5d6573,#9aa3b2);--line:light-dark(#dfe1e5,#252c38);--sea:light-dark(#eef3f6,#111823);--mag:light-dark(#c4007a,#ff4fb3);--card:light-dark(#fff,#151b25);--hat:#6b4423}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:14px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line)}
+.top img{height:44px;width:auto}.top a.home{font:700 20px Archivo,sans-serif;text-decoration:none}.top .m{color:var(--mute);font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 60px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font:700 clamp(26px,3.4vw,40px)/1.05 Archivo,sans-serif;margin:0 0 4px;text-wrap:balance}
+h2{font:700 20px/1.2 Archivo,sans-serif;margin:24px 0 8px}
+.m{color:var(--mute);font-size:14px}
+.coords{font-size:18px;margin:8px 0}.coords b{font-family:Archivo,sans-serif}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+button,.btn{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.lnk{border:0;background:none;padding:0;min-height:0;text-decoration:underline;font-weight:600}
+button.on{border-color:var(--mag);background:light-dark(#fbeef6,#2a1422)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.map{height:300px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--sea)}
+dl{margin:8px 0 0;display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;font-size:15px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+dd.long{grid-column:1/-1;background:var(--sea);padding:8px 10px;border-radius:6px}dt.long{grid-column:1/-1;margin-top:6px;font-weight:600}
+aside{position:sticky;top:12px;align-self:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.who{font-size:14px;margin-bottom:10px}
+.namef{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=url],textarea,select{font:15px "Source Sans 3",sans-serif;min-height:40px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+form.note{display:grid;gap:8px}form.note .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.trap{position:absolute;left:-9999px;width:1px;height:1px}
+.workers{margin:10px 0 0;font-size:14px}.workers b{font-family:Archivo,sans-serif}
+.note-item{border-top:1px solid var(--line);padding:12px 0}.note-item:first-child{border-top:0}
+.note-item .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px}.note-item .h b{font:700 15px Archivo,sans-serif}
+.kind{font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--mute)}
+.kind.source{background:light-dark(#e3effa,#15304a);color:light-dark(#1b4f8a,#9cc8f5)}.kind.log{background:light-dark(#e2f3ee,#143a30);color:light-dark(#1d6b55,#8fd9c0)}.kind.question{background:light-dark(#fff1d6,#4a3410);color:light-dark(#8a5a00,#ffd27a)}.kind.theory{background:light-dark(#f6d9ea,#4a1f38);color:light-dark(#7a0050,#ffc2e4)}
+.note-item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.note-item .f{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.note-item .f button{min-height:30px;padding:2px 9px;font-size:13px}
+.hidden-note{opacity:.5}
+.msg{color:var(--mag);font-size:14px;min-height:1.2em}
+.empty{color:var(--mute);padding:14px 0}
+</style></head><body>
+<div class="top"><a href="/"><img src="/logo.svg" alt=""></a><div><a class="home" href="/">Indy</a><div class="m">Working notes on one wreck</div></div></div>
+<main>
+<section>
+<div id="rec"><h1>Loading…</h1></div>
+</section>
+<aside>
+<div class="card">
+<h2 style="margin-top:0">Work this site</h2>
+<div class="who" id="who"></div>
+<div id="workbox"></div>
+<div class="workers" id="workers"></div>
+</div>
+<div class="card" style="margin-top:14px">
+<h2 style="margin-top:0">Add a note</h2>
+<form class="note" id="nf">
+<div class="row"><select id="kind" aria-label="Kind of note"><option value="note">Observation</option><option value="source">Source / reference</option><option value="log">Dive or survey log</option><option value="question">Question</option><option value="theory">Theory</option></select><input type="url" id="link" placeholder="Link (optional)"></div>
+<textarea id="body" maxlength="6000" placeholder="What you found, where you looked, what the archives say…" required></textarea>
+<input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="submit">Post note</button><span class="msg" id="msg"></span></div>
+</form>
+</div>
+</aside>
+<section style="grid-column:1/-1">
+<h2>Notes <span class="m" id="ncount"></span></h2>
+<div id="notes" class="card"><div class="empty">Loading…</div></div>
+</section>
+</main>
+<script src="/indy.js"></script>
+<script>
+{
+const ROLES=["Military","Trade","Passenger","Fishing","Leisure","Work & service","Aircraft","Obstruction / debris","Unknown vessel"];
+const KIND={note:"Observation",source:"Source",log:"Dive / survey log",question:"Question",theory:"Theory"};
+const esc=Indy.esc;
+const id=(location.pathname.match(/\/wreck\/([^/]+)/)||[])[1]||new URLSearchParams(location.search).get('id')||'';
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=s=>{let c=0xFFFFFFFF;for(const b of new TextEncoder().encode(s))c=CT[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+const LONG=new Set(['Circumstances of loss','Comments','Survey notes','History','Reference']);
+const fmt=(la,lo)=>`${Math.abs(la).toFixed(4)}°${la<0?'S':'N'}, ${Math.abs(lo).toFixed(4)}°${lo<0?'W':'E'}`;
+const dm=(v,h)=>{const a=Math.abs(v),d=Math.floor(a);return `${d}° ${((a-d)*60).toFixed(3)}′ ${v<0?h[1]:h[0]}`};
+const rec=document.getElementById('rec');
+if(!/^(US-)?\d{1,12}$/.test(id)){rec.innerHTML='<h1>No wreck chosen</h1><p class="m">Open a wreck from <a href="/">the map</a>.</p>'}
+else fetch('/d/'+(crc(id)%128)+'.json').then(r=>r.json()).then(o=>{
+ const r=o[id];if(!r){rec.innerHTML='<h1>Not found</h1><p class="m">No record with id '+esc(id)+'.</p>';return}
+ const m=r.m[0],la=m[0],lo=m[1],name=m[2]||'Unnamed wreck',us=m[5];
+ document.title=name+' · Indy';
+ rec.innerHTML=`<h1>${esc(name)}</h1><div class="m">${esc(ROLES[m[4]]||'')}${m[6]?' ('+esc(m[6])+')':''}${m[3]?' · sunk '+m[3]:''} · ${us?'NOAA AWOIS '+esc(id.slice(3)):'UKHO '+esc(id)}${m[7]?'<br>Cargo: '+esc(m[7]):''}</div>
+ <div class="coords"><b>${la.toFixed(5)}, ${lo.toFixed(5)}</b><br><span class="m">${dm(la,'NS')} · ${dm(lo,'EW')}</span></div>
+ <div class="acts"><button id="cpy">Copy coordinates</button><a class="btn" href="/#w=${esc(id)}">Show on the big map</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a><a class="btn" href="https://earth.google.com/web/search/${la},${lo}" target="_blank" rel="noopener">Google Earth</a></div>
+ <div class="map" id="map"></div>
+ <h2>The record</h2>`+r.f.map(d=>'<dl>'+d.map(([k,v])=>LONG.has(k)?`<dt class="long">${esc(k)}</dt><dd class="long">${esc(v)}</dd>`:`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>').join('<hr>');
+ document.getElementById('cpy').onclick=e=>{const b=e.currentTarget;navigator.clipboard.writeText(`${la}, ${lo}`).then(()=>b.textContent='Copied',()=>b.textContent=`${la}, ${lo}`)};
+ const map=L.map('map',{center:[la,lo],zoom:11,scrollWheelZoom:false});
+ L.tileLayer('https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© EMODnet Bathymetry Consortium / GEBCO'}).addTo(map);
+ L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{minZoom:7,maxZoom:18,attribution:'© OpenSeaMap contributors'}).addTo(map);
+ L.circleMarker([la,lo],{radius:8,color:'#fff',weight:2,fillColor:'#c4007a',fillOpacity:1}).addTo(map).bindTooltip(name);
+}).catch(()=>{rec.innerHTML='<h1>Could not load the record</h1>'});
+
+// ---- notes
+const notesEl=document.getElementById('notes'),msg=document.getElementById('msg'),workbox=document.getElementById('workbox'),workersEl=document.getElementById('workers');
+let me=null;
+function load(){
+ if(!id)return;
+ Indy.call('/api/notes?wreck='+encodeURIComponent(id)).then(j=>{me=j.user;renderNotes(j.notes);renderWork(j.workers)}).catch(e=>{notesEl.innerHTML='<div class="empty">'+esc(e.message)+'</div>'})}
+function renderWork(ws){
+ const mine=ws.some(w=>w.me);
+ workbox.innerHTML=Indy.auth()?`<button id="wk" class="${mine?'on':''}">${mine?'✓ Working this site':'I’m working this site'}</button>`:'<span class="m">Save a name to mark yourself as working this site.</span>';
+ const b=document.getElementById('wk');if(b)b.onclick=()=>Indy.call('/api/notes','POST',{op:'work',wreck:id,on:!mine}).then(load).catch(e=>alert(e.message));
+ workersEl.innerHTML=ws.length?`<b>${ws.length}</b> working this site: ${ws.map(w=>esc(w.name)).join(', ')}`:'<span class="m">Nobody has claimed this site yet.</span>'}
+function renderNotes(ns){
+ document.getElementById('ncount').textContent=ns.length?`(${ns.length})`:'';
+ if(!ns.length){notesEl.innerHTML='<div class="empty">No notes yet. Be the first to work this site.</div>';return}
+ notesEl.innerHTML=ns.map(n=>`<div class="note-item ${n.hidden?'hidden-note':''}" data-id="${esc(n.id)}">
+  <div class="h"><b>${esc(n.author)}</b><span class="kind ${esc(n.kind)}">${KIND[n.kind]||'Note'}</span><span class="m">${Indy.ago(n.at)}</span>${n.hidden?'<span class="m">(hidden)</span>':''}</div>
+  <p>${esc(n.body)}</p>${n.link?`<div><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow">${esc(n.link.replace(/^https?:\/\//,'').slice(0,80))}</a></div>`:''}
+  <div class="f"><button data-a="like" class="${n.liked?'on':''}">👍 Useful${n.likes?' · '+n.likes:''}</button>${n.mine||(me&&me.admin)?'<button data-a="remove">Remove</button>':'<button data-a="report">Report</button>'}${me&&me.admin?`<button data-a="mod" data-x="${n.hidden?'unhide':'hide'}">${n.hidden?'Unhide':'Hide'}</button><button data-a="mod" data-x="delete">Delete</button>`:''}</div></div>`).join('')}
+notesEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nid=b.closest('.note-item').dataset.id,a=b.dataset.a;
+ if(!Indy.auth()){alert('Save a name first (top right).');return}
+ let p;
+ if(a==='like')p=Indy.call('/api/notes','POST',{op:'like',id:nid});
+ else if(a==='remove'){if(!confirm('Remove this note?'))return;p=Indy.call('/api/notes','POST',{op:'remove',id:nid})}
+ else if(a==='report'){const r=prompt('What is wrong with it?');if(r===null)return;p=Indy.call('/api/notes','POST',{op:'report',id:nid,reason:r}).then(()=>alert('Reported. Thanks.'))}
+ else if(a==='mod')p=Indy.call('/api/notes','POST',{op:'mod',id:nid,action:b.dataset.x});
+ p.then(load).catch(err=>alert(err.message))});
+document.getElementById('nf').onsubmit=e=>{e.preventDefault();
+ if(!Indy.auth()){msg.textContent='Save a name first.';return}
+ msg.textContent='Posting…';
+ Indy.call('/api/notes','POST',{op:'note',wreck:id,kind:document.getElementById('kind').value,body:document.getElementById('body').value,link:document.getElementById('link').value,website:document.querySelector('.trap').value})
+ .then(()=>{msg.textContent='';document.getElementById('body').value='';document.getElementById('link').value='';load()}).catch(err=>{msg.textContent=err.message})};
+Indy.who(document.getElementById('who'),load);
+load();
+}
+</script>
+</body></html>

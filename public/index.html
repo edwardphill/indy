@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indy wreck finder</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="lib/leaflet.css">
+<script src="lib/leaflet.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#0d1117);--ink:light-dark(#141821,#e7e9ee);--mute:light-dark(#5d6573,#9aa3b2);--line:light-dark(#dfe1e5,#252c38);--sea:light-dark(#eef3f6,#111823);--mag:light-dark(#c4007a,#ff4fb3);--card:light-dark(#fff,#151b25)}
+*{box-sizing:border-box;min-width:0}
+.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0;font-size:14px;line-height:1.4}
+.ov>div{padding:10px max(3vw,16px) 12px;border-left:1px solid var(--line)}.ov>div:first-child{border-left:0}.ov b{display:block;font:700 13px Archivo,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;margin-bottom:3px}
+.filters{margin:12px max(3vw,16px);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;display:grid;gap:7px;background:var(--card)}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}.fhead h2{font:700 16px Archivo,sans-serif;margin:0}.fhead .m{font-size:14px;color:var(--mute)}.fhead .m b{color:var(--ink)}
+.frow{display:grid;grid-template-columns:88px auto minmax(0,1fr);gap:6px 12px;align-items:start}
+.frow>span{font:600 13px 'Source Sans 3',sans-serif;color:var(--mute);padding-top:7px}.frow .pair{display:flex;gap:4px;flex:none}.frow .chips{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:600px){.frow{grid-template-columns:minmax(0,1fr)}.frow>span{padding-top:0}}
+
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(24px,3vw,34px)/1.05 Archivo,sans-serif;margin:0;text-wrap:balance}
+header{padding:14px max(3vw,16px) 10px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}header>div:nth-child(2){flex:1 1 420px}
+header p{margin:4px 0 0;color:var(--mute);max-width:70ch;font-size:15px}
+.figs{display:flex;gap:22px;flex-wrap:wrap}.figs b{display:block;font:700 24px/1 Archivo,sans-serif}.figs span{font-size:13px;color:var(--mute)}
+button,.chip{font:600 13px "Source Sans 3",sans-serif;min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.chip[aria-pressed=false]{opacity:.45}.chip small{font-weight:400;color:var(--mute);margin-left:5px}.chip.q{border-style:dashed}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-top:1px solid var(--line)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;height:min(78vh,820px);min-height:440px;background:var(--sea)}
+#map{position:absolute;inset:0}
+.leaflet-container{font:inherit;background:#b9d3e6}
+.layers{position:absolute;right:12px;top:12px;z-index:800;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;display:grid;gap:6px;box-shadow:0 4px 16px #0003;max-width:220px}
+.layers b{font:700 13px Archivo,sans-serif;color:var(--mute)}
+.layers label{display:flex;gap:8px;align-items:center;min-height:28px;cursor:pointer}
+.layers input{width:18px;height:18px;margin:0;accent-color:var(--mag)}
+.layers .note{font-size:12px;color:var(--mute);line-height:1.3}
+.pop{position:absolute;left:12px;bottom:12px;z-index:800;max-width:min(420px,calc(100% - 24px));max-height:calc(100% - 60px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;box-shadow:0 6px 24px #0003;display:none}
+.pop h3{margin:0 0 4px;font:700 18px/1.2 Archivo,sans-serif;padding-right:36px}.pop .m{color:var(--mute);font-size:13px}
+.pop .x{position:absolute;right:6px;top:6px;min-height:36px;width:36px;padding:0;border:0;background:none;font-size:20px}
+.pop .acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pop .acts a,.pop .acts button{font:600 13px 'Source Sans 3',sans-serif;min-height:34px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.pop .notes-link{display:block;margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:light-dark(#fbeef6,#2a1422);color:inherit;font-weight:600;text-decoration:none}
+.pop dl{margin:8px 0 0;display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 10px;font-size:14px}.pop dt{color:var(--mute)}.pop dd{margin:0;overflow-wrap:anywhere}.pop dd.long{grid-column:1/-1;background:var(--sea);padding:8px 10px;border-radius:6px}.pop dt.long{grid-column:1/-1;margin-top:6px;font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.t-none{background:#f2b705;color:#1d1a16}.t-part{background:light-dark(#f6d9ea,#4a1f38);color:light-dark(#7a0050,#ffc2e4)}.t-most{background:var(--line);color:var(--mute)}
+aside{border-left:1px solid var(--line);display:flex;flex-direction:column;max-height:min(78vh,820px);min-height:440px}
+@media(max-width:900px){aside{border-left:0;max-height:none}}
+.side-h{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;gap:8px}.side-h h2{margin:0;font:700 18px/1.2 Archivo,sans-serif}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.list{overflow:auto;flex:1}
+.lead{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 16px;min-height:44px;font-size:15px}
+.lead:hover,.lead.on{background:light-dark(#fbeef6,#2a1422)}
+.lead b{font:700 15px Archivo,sans-serif}.lead .yr{color:var(--mute);font-weight:400;white-space:nowrap}.lead p{margin:3px 0 0;font-weight:400;font-size:14px}
+.hits{padding:0 16px;font-size:14px;color:var(--mute)}
+.hit{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:6px 16px;min-height:36px;font-weight:400}
+.band{padding:clamp(20px,3vw,40px) max(3vw,16px);border-top:1px solid var(--line)}
+.band h2{font:700 22px/1.2 Archivo,sans-serif;margin:0 0 8px}.band p,.band li{max-width:75ch;color:var(--mute)}
+.loading{position:absolute;inset:0;z-index:900;display:grid;place-items:center;color:var(--mute);background:var(--sea);font-size:15px}
+.legend{position:absolute;left:58px;top:12px;z-index:800;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 260px)}
+.legend .chip{min-height:26px;padding:2px 8px;font-size:12px;box-shadow:0 2px 8px #0002}
+@media(max-width:600px){.legend{display:none}.layers{max-width:170px;font-size:13px}}
+</style></head><body>
+<header>
+<img src="logo.svg" alt="" style="height:76px;width:auto;flex:none">
+<div><h1>Indy: where the gold went down</h1></div>
+<div class="figs"><div><b id="fN">–</b><span>wreck records</span></div><div><b id="fL">–</b><span>treasure leads</span></div><div><b id="fO">–</b><span>no recovery on record</span></div></div>
+</header>
+<section class="ov">
+<div><b>Sources</b>UK Hydrographic Office, 103,244 wreck and obstruction records worldwide (Open Government Licence). NOAA AWOIS, 6,201 US coastal wrecks, 2013 snapshot.</div>
+<div><b>Reading the map</b>Dots are wrecks and obstructions, coloured by date sunk. Gold diamond: the record mentions gold, silver, specie, bullion or ivory. Pale diamond: most of it already recovered.</div>
+<div><b>Opening a record</b>Click any dot for coordinates in two formats, the full UKHO or NOAA text, links to Google Maps and Earth, and the working notes.</div>
+<div><b>Limits</b>Four in five records have no date. "No recovery noted" means the file is silent, not that the wreck is untouched. Positions range from DGPS fixes to 1920s chart scalings; the record says which.</div>
+</section>
+<div class="filters" id="filters">
+<div class="fhead"><h2>Filters</h2><span class="m" id="showing"></span><span class="pair"><button class="chip q" data-p="reset">Reset</button><button class="chip q" data-p="clear">Clear map</button></span></div>
+<div class="frow" id="rPre"><span>Quick views</span><span class="pair"></span><span class="chips"><button class="chip q" data-p="gold">Gold &amp; silver cargo</button><button class="chip q" data-p="old">Pre-1850 wrecks</button><button class="chip q" data-p="mil">Military wrecks</button><button class="chip q" data-p="trade">Merchant ships with known cargo</button><button class="chip q" data-p="ww">World wars</button></span></div>
+<div class="frow" id="rDate"></div>
+<div class="frow" id="rRole"></div>
+<div class="frow" id="rCargo"></div>
+</div>
+<div class="wrap">
+<div class="mapbox" id="mb">
+<div id="map"></div>
+<div class="loading" id="ld">Loading wreck positions…</div>
+<div class="legend" id="legend"></div>
+<div class="layers">
+<b>Chart layers</b>
+<label><input type="radio" name="base" value="emod" checked> EMODnet seabed</label>
+<label><input type="radio" name="base" value="osm"> OpenStreetMap</label>
+<label><input type="radio" name="base" value="none"> No base map</label>
+<label><input type="checkbox" id="lSea" checked> OpenSeaMap sea marks</label>
+<label><input type="checkbox" id="lNoaa"> NOAA charts (US)</label>
+<label><input type="checkbox" id="lUS" checked> NOAA wreck points</label>
+<div class="note">Zoom in past about level 8 for sea marks and NOAA charts to appear.</div>
+</div>
+<div class="pop" id="pop"></div>
+</div>
+<aside>
+<div class="side-h"><div class="tabs"><button class="chip" id="tLeads" aria-pressed="true">Treasure leads</button><button class="chip" id="tRecent" aria-pressed="false">Recent notes</button></div><div class="tabs" id="tabs"></div>
+<input type="search" id="q" placeholder="Search all wrecks by name" aria-label="Search all wrecks by name"></div>
+<div class="hits" id="hits"></div><div class="list" id="list"></div>
+</aside>
+</div>
+<section class="band">
+<h2>How to read this</h2>
+<ul>
+<li><b>Recovery tags</b> come from the record's own notes. "No recovery noted" means the record is silent, not that the wreck is untouched. Some salvage history (Egypt, Gairsoppa, Admiral Gardner, Association, Hollandia, Lutine, John Barry, Shirala) comes from general knowledge, not the UKHO file, so verify it before relying on it.</li>
+<li><b>Dates</b>: about four in five records have no sinking date. Most of those are uncharted obstructions or unnamed contacts.</li>
+<li><b>Coverage</b>: UK waters are dense, but the UKHO file is worldwide. The NOAA layer is a 2013 snapshot of its AWOIS list (6,201 US wrecks) and overlaps some UKHO records. Neither is complete anywhere.</li>
+<li><b>Chart layers</b> are not for navigation. In UK waters anything recovered must be reported to the Receiver of Wreck, and designated sites need a licence even to dive. In the US, states own abandoned wrecks in their waters. This is not legal advice.</li>
+</ul>
+<p>Sources: UK Hydrographic Office, Wrecks and Obstructions, Open Government Licence v3.0 · NOAA Office of Coast Survey AWOIS · Base map © EMODnet Bathymetry Consortium / GEBCO · Sea marks © OpenSeaMap contributors, ODbL · NOAA Chart Display Service · © OpenStreetMap contributors.</p>
+</section>
+<script src="indy.js"></script>
+<script>
+{
+const ERAS=[["Date unknown","#8a93a3"],["Before 1850","#c4007a"],["1850–1913","#d9822b"],["WWI","#2b7bd9"],["1919–38","#3a9e8f"],["WWII","#6a4fd9"],["After 1945","#9aa3b2"]];
+const ROLES=["Military","Trade","Passenger","Fishing","Leisure","Work & service","Aircraft","Obstruction / debris","Unknown vessel"];
+const CARGO=["Gold, silver & valuables","Metals & ore","Coal & fuel","Oil & chemicals","Munitions","Food & drink","General goods","Timber & building","Passengers & troops","Ballast (empty)"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P=[],L_=[],byId={},on=ERAS.map(()=>true),roleOn=ROLES.map((_,i)=>i!==7),cargoSel=0,showUS=true,leadTab='open',sel=null;
+const pop=document.getElementById('pop');
+const vis=p=>on[p[2]]&&roleOn[p[9]]&&(showUS||!p[8])&&(!cargoSel||(p[10]&cargoSel));
+function visLeads(){return L_.filter(l=>leadTab==='all'||(leadTab==='open'?l.r!=='most':leadTab===l.w))}
+
+// ---- map and chart layers
+const map=L.map('map',{center:[53.5,-4],zoom:5,minZoom:2,maxZoom:18,worldCopyJump:true,preferCanvas:true});
+const bases={
+ emod:L.tileLayer('https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/{z}/{x}/{y}.png',{maxZoom:18,attribution:'Base map © EMODnet Bathymetry Consortium / GEBCO'}),
+ osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}),
+ none:L.layerGroup()};
+const seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{minZoom:7,maxZoom:18,attribution:'Sea marks © OpenSeaMap contributors (ODbL)'});
+const noaa=L.tileLayer('https://gis.charttools.noaa.gov/arcgis/rest/services/MarineChart_Services/NOAACharts/MapServer/tile/{z}/{y}/{x}',{minZoom:6,maxZoom:18,opacity:.85,attribution:'Charts: NOAA Office of Coast Survey'});
+let base=bases.emod.addTo(map);seamarks.addTo(map);
+document.querySelectorAll('input[name=base]').forEach(r=>r.onchange=()=>{map.removeLayer(base);base=bases[r.value].addTo(map);base.bringToBack&&base.bringToBack()});
+document.getElementById('lSea').onchange=e=>e.target.checked?seamarks.addTo(map):map.removeLayer(seamarks);
+document.getElementById('lNoaa').onchange=e=>e.target.checked?noaa.addTo(map):map.removeLayer(noaa);
+document.getElementById('lUS').onchange=e=>{showUS=e.target.checked;renderFilters();pts.redraw()};
+
+// ---- canvas point layer
+const PointLayer=L.Layer.extend({
+ onAdd(m){this._m=m;this._c=L.DomUtil.create('canvas','leaflet-layer');this._c.style.pointerEvents='none';m.getPanes().overlayPane.appendChild(this._c);
+  this._ro=new ResizeObserver(()=>this.redraw());this._ro.observe(m.getContainer());m.on('moveend zoomend viewreset',this.redraw,this);m.on('zoomanim',this._hide,this);this.redraw()},
+ onRemove(m){m.off('moveend zoomend viewreset',this.redraw,this);m.off('zoomanim',this._hide,this);this._ro.disconnect();this._c.remove()},
+ _hide(){this._c.style.opacity='0'},
+ redraw(){const m=this._m;if(!m)return;const c=this._c,sz=m.getSize(),dpr=window.devicePixelRatio||1;
+  c.width=sz.x*dpr;c.height=sz.y*dpr;c.style.width=sz.x+'px';c.style.height=sz.y+'px';c.style.opacity='1';
+  L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
+  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,sz.x,sz.y);
+  const z=m.getZoom(),r=z>=11?5:z>=8?3.5:z>=5?2.2:1.5,b=m.getBounds().pad(.02);
+  const w=b.getWest(),e=b.getEast(),s=b.getSouth(),n=b.getNorth();
+  ctx.globalAlpha=z>=8?.9:.65;
+  for(let k=0;k<ERAS.length;k++){if(!on[k])continue;ctx.fillStyle=ERAS[k][1];ctx.beginPath();
+   for(const p of P){if(p[2]!==k||!vis(p)||p[0]<s||p[0]>n||p[1]<w||p[1]>e)continue;const q=m.latLngToContainerPoint([p[0],p[1]]);ctx.moveTo(q.x+r,q.y);ctx.arc(q.x,q.y,r,0,6.2832)}
+   ctx.fill()}
+  ctx.globalAlpha=1;
+  for(const l of visLeads()){const p=byId[l.id];if(!p||p[0]<s||p[0]>n||p[1]<w||p[1]>e)continue;const q=m.latLngToContainerPoint([p[0],p[1]]),d=l===sel?12:9;
+   ctx.beginPath();ctx.moveTo(q.x,q.y-d);ctx.lineTo(q.x+d,q.y);ctx.lineTo(q.x,q.y+d);ctx.lineTo(q.x-d,q.y);ctx.closePath();ctx.fillStyle=l.r==='most'?'#fff8e1':'#f2b705';ctx.fill();ctx.lineWidth=l===sel?3:2;ctx.strokeStyle='#1d1a16';ctx.stroke();
+   if(z>=7||l===sel||l.r==='none'){ctx.font='700 12px "Source Sans 3",sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(l.n,q.x+12,q.y+4);ctx.fillStyle='#141821';ctx.fillText(l.n,q.x+12,q.y+4)}}}
+});
+const pts=new PointLayer().addTo(map);
+map.on('click',e=>{const x=e.containerPoint.x,y=e.containerPoint.y,m=map;
+ for(const l of visLeads()){const p=byId[l.id];if(p){const q=m.latLngToContainerPoint([p[0],p[1]]);if(Math.hypot(q.x-x,q.y-y)<12){showLead(l,false);return}}}
+ let best=null,bd=10;const b=m.getBounds().pad(.02);
+ for(const p of P){if(!vis(p)||!b.contains([p[0],p[1]]))continue;const q=m.latLngToContainerPoint([p[0],p[1]]);const d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;best=p}}
+ if(best)showPoint(best);else{pop.style.display='none';sel=null;mark();pts.redraw()}});
+
+// ---- record cards
+const fmt=(la,lo)=>`${Math.abs(la).toFixed(4)}°${la<0?'S':'N'}, ${Math.abs(lo).toFixed(4)}°${lo<0?'W':'E'}`;
+const dm=(v,h)=>{const a=Math.abs(v),d=Math.floor(a);return `${d}° ${((a-d)*60).toFixed(3)}′ ${v<0?h[1]:h[0]}`};
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=s=>{let c=0xFFFFFFFF;for(const b of new TextEncoder().encode(s))c=CT[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+const shards={};
+function details(id){const n=crc(String(id))%128;shards[n]=shards[n]||fetch('d/'+n+'.json').then(r=>r.json()).catch(()=>({}));return shards[n].then(o=>o[id]?o[id].f:[])}
+let counts={};fetch('/api/notes?op=counts').then(r=>r.json()).then(j=>{counts=j.counts||{}}).catch(()=>{});
+const LONG=new Set(['Circumstances of loss','Comments','Survey notes','History','Reference']);
+function card(p,head){const id=String(p[7]),la=p[0],lo=p[1];
+ pop.innerHTML=`<button class="x" aria-label="Close">×</button>${head}
+ <div class="m">${esc(ROLES[p[9]])}${p[6]?' ('+esc(p[6])+')':''}${p[5]?' · sunk '+esc(p[5]):''} · ${p[8]?'NOAA AWOIS '+esc(id.slice(3)):'UKHO '+esc(id)}</div>
+ <div style="margin-top:6px;font-size:15px"><b>${la.toFixed(5)}, ${lo.toFixed(5)}</b><br><span class="m">${dm(la,'NS')} · ${dm(lo,'EW')}</span></div>
+ <div class="acts"><button id="cpy">Copy coordinates</button><button id="zm">Zoom here</button><a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a><a href="https://earth.google.com/web/search/${la},${lo}" target="_blank" rel="noopener">Google Earth</a></div>
+ <a class="notes-link" href="/wreck/${esc(id)}">Notes &amp; work this site${counts[id]?' · '+counts[id]+(counts[id]===1?' note':' notes'):''} →</a>
+ <div id="det" class="m">Loading full record…</div>`;
+ pop.style.display='block';
+ pop.querySelector('.x').onclick=()=>{pop.style.display='none';sel=null;mark();pts.redraw()};
+ pop.querySelector('#zm').onclick=()=>map.setView([la,lo],Math.max(map.getZoom(),13));
+ pop.querySelector('#cpy').onclick=e=>{const b=e.currentTarget;navigator.clipboard.writeText(`${la}, ${lo}`).then(()=>b.textContent='Copied',()=>b.textContent=`${la}, ${lo}`)};
+ details(id).then(recs=>{const el=pop.querySelector('#det');if(!el)return;if(!recs.length){el.textContent='No further details on file.';return}
+  el.className='';el.innerHTML=recs.map(d=>'<dl>'+d.map(([k,v])=>LONG.has(k)?`<dt class="long">${esc(k)}</dt><dd class="long">${esc(v)}</dd>`:`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>').join('<hr>')})}
+function showPoint(p){sel=null;mark();card(p,`<h3>${esc(p[4]||'Unnamed')}</h3>`);pts.redraw()}
+const TAG={none:['No recovery noted','t-none'],part:['Partly recovered','t-part'],most:['Mostly recovered','t-most']};
+function showLead(l,fly){sel=l;const p=byId[l.id];if(fly&&p)map.setView([p[0],p[1]],Math.max(map.getZoom(),10));
+ if(p)card(p,`<h3>${esc(l.n)}<span class="tag ${TAG[l.r][1]}">${TAG[l.r][0]}</span></h3><div>${esc(l.c)}</div><div class="m" style="margin:4px 0">${esc(l.note)}</div>`);mark();pts.redraw()}
+function mark(){document.querySelectorAll('.lead').forEach(b=>b.classList.toggle('on',sel&&b.dataset.id===sel.id))}
+
+// ---- filters
+function cnt(f){let n=0;for(const p of P)if(f(p))n++;return n.toLocaleString()}
+function renderFilters(){
+ const shown=cnt(vis);document.getElementById('showing').innerHTML=`Showing <b>${shown}</b> of ${P.length.toLocaleString()} records`;
+ document.getElementById('rDate').innerHTML='<span>Date sunk</span><span class="pair"><button class="chip q" data-d="all">All</button><button class="chip q" data-d="none">None</button><button class="chip q" data-d="dated">Dated</button></span><span class="chips">'+ERAS.map((e,i)=>`<button class="chip" data-e="${i}" aria-pressed="${on[i]}"><i style="background:${e[1]}"></i>${e[0]}<small>${cnt(p=>p[2]===i)}</small></button>`).join('')+'</span>';
+ document.getElementById('rRole').innerHTML='<span>Vessel</span><span class="pair"><button class="chip q" data-r="all">All</button><button class="chip q" data-r="none">None</button></span><span class="chips">'+ROLES.map((r,i)=>`<button class="chip" data-r="${i}" aria-pressed="${roleOn[i]}">${r}<small>${cnt(p=>p[9]===i)}</small></button>`).join('')+'</span>';
+ document.getElementById('rCargo').innerHTML='<span>Cargo</span><span class="pair"><button class="chip q" data-c="any" aria-pressed="'+(!cargoSel)+'">Any</button></span><span class="chips">'+CARGO.map((c,i)=>`<button class="chip" data-c="${i}" aria-pressed="${!!(cargoSel>>i&1)}">${c}<small>${cnt(p=>p[10]>>i&1)}</small></button>`).join('')+'</span>';
+ document.getElementById('legend').innerHTML=ERAS.filter((_,i)=>on[i]).map(e=>`<span class="chip"><i style="background:${e[1]}"></i>${e[0]}</span>`).join('')+'<span class="chip"><i style="background:#f2b705;border:2px solid #1d1a16;border-radius:0;width:10px;height:10px;transform:rotate(45deg)"></i>Treasure lead</span><span class="chip"><i style="background:#fff8e1;border:2px solid #1d1a16;border-radius:0;width:10px;height:10px;transform:rotate(45deg)"></i>Lead, mostly recovered</span>'}
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.p){on=ERAS.map(()=>true);roleOn=ROLES.map((_,i)=>i!==7);cargoSel=0;
+  if(d.p==='gold'){cargoSel=1;roleOn=ROLES.map(()=>true)}
+  if(d.p==='old'){on=ERAS.map((_,i)=>i===1)}
+  if(d.p==='mil'){roleOn=ROLES.map((_,i)=>i===0)}
+  if(d.p==='trade'){roleOn=ROLES.map((_,i)=>i===1);cargoSel=(1<<10)-1-(1<<9)}
+  if(d.p==='ww'){on=ERAS.map((_,i)=>i===3||i===5)}
+  if(d.p==='clear'){on=ERAS.map(()=>false);roleOn=ROLES.map(()=>false)}}
+ else if(d.d){on=ERAS.map((_,i)=>d.d==='all'||(d.d==='none'?false:i!==0))}
+ else if(d.e!==undefined){on[+d.e]=!on[+d.e]}
+ else if(d.r){if(d.r==='all'||d.r==='none')roleOn=roleOn.map(()=>d.r==='all');else roleOn[+d.r]=!roleOn[+d.r]}
+ else if(d.c){cargoSel=d.c==='any'?0:cargoSel^(1<<+d.c)}
+ renderFilters();pts.redraw()});
+
+// ---- leads list and search
+const TABS=[['open','Not fully recovered'],['uk','UK & Ireland'],['world','Rest of world'],['all','All']];
+const tabs=document.getElementById('tabs');
+function renderTabs(){tabs.innerHTML=TABS.map(t=>`<button class="chip" data-t="${t[0]}" aria-pressed="${leadTab===t[0]}">${t[1]}</button>`).join('')}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;leadTab=b.dataset.t;renderTabs();renderList();pts.redraw()});
+const list=document.getElementById('list');
+let side='leads';
+document.getElementById('tLeads').onclick=()=>{side='leads';document.getElementById('tLeads').setAttribute('aria-pressed',true);document.getElementById('tRecent').setAttribute('aria-pressed',false);tabs.style.display='';renderList()};
+document.getElementById('tRecent').onclick=()=>{side='recent';document.getElementById('tLeads').setAttribute('aria-pressed',false);document.getElementById('tRecent').setAttribute('aria-pressed',true);tabs.style.display='none';list.innerHTML='<div class="hits"><p>Loading…</p></div>';
+ fetch('/api/notes?op=recent').then(r=>r.json()).then(j=>{const ns=j.notes||[];list.innerHTML=ns.length?ns.map(n=>{const p=byId[n.wreck];return `<a class="lead" style="text-decoration:none" href="/wreck/${esc(n.wreck)}"><b>${esc(p&&p[4]||'Unnamed')}</b> <span class="yr">${esc(n.author)} · ${Indy.ago(n.at)}</span><p>${esc(n.body.slice(0,160))}</p></a>`}).join(''):'<div class="hits"><p>No notes yet. Click a wreck and add the first one.</p></div>'}).catch(()=>{list.innerHTML='<div class="hits"><p>Notes need the site\'s database (Vercel + Supabase). They don\'t work from a static copy.</p></div>'})};
+function renderList(){if(side!=='leads')return;const v=visLeads().slice().sort((a,b)=>(a.y||9999)-(b.y||9999));
+ list.innerHTML=v.map(l=>`<button class="lead" data-id="${esc(l.id)}"><b>${esc(l.n)}</b> <span class="yr">${l.y||'date unknown'}</span><span class="tag ${TAG[l.r][1]}">${TAG[l.r][0]}</span><p>${esc(l.c)}</p></button>`).join('');mark()}
+list.addEventListener('click',e=>{const b=e.target.closest('.lead');if(b)showLead(L_.find(l=>l.id===b.dataset.id),true)});
+const q=document.getElementById('q'),hits=document.getElementById('hits');let qt=0;
+q.addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{const s=q.value.trim().toLowerCase();if(s.length<3){hits.innerHTML='';return}
+ const r=P.filter(p=>p[4]&&p[4].toLowerCase().includes(s)).slice(0,30);
+ hits.innerHTML=(r.length?'':'<p>No named wreck matches.</p>')+r.map(p=>`<button class="hit" data-id="${esc(p[7])}">${esc(p[4])} <span class="yr">${p[5]||''}</span></button>`).join('')},200)});
+hits.addEventListener('click',e=>{const b=e.target.closest('.hit');if(!b)return;const p=byId[b.dataset.id];map.setView([p[0],p[1]],Math.max(map.getZoom(),12));showPoint(p)});
+
+// ---- load
+Promise.all([fetch('wrecks.json').then(r=>r.json()),fetch('leads.json').then(r=>r.json())]).then(([pp,ll])=>{
+ P=pp;L_=ll;for(const p of P)byId[p[7]]=p;for(const l of L_)if(byId[l.id])byId[l.id][10]|=1;
+ document.getElementById('ld').remove();
+ document.getElementById('fN').textContent=P.length.toLocaleString();document.getElementById('fL').textContent=L_.length;
+ document.getElementById('fO').textContent=L_.filter(l=>l.r==='none').length;
+ renderFilters();renderTabs();renderList();pts.redraw();
+ const h=(location.hash.match(/#w=([^&]+)/)||[])[1];if(h&&byId[h]){const p=byId[h];map.setView([p[0],p[1]],12);showPoint(p)}}).catch(()=>{document.getElementById('ld').textContent='Could not load the wreck data. If you opened this file directly, serve the folder over http (or push it to GitHub Pages).'});
+}
+</script>
+</body></html>
