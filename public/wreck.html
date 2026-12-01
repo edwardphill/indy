@@ -84,12 +84,12 @@ const LONG=new Set(['Circumstances of loss','Comments','Survey notes','History',
 const fmt=(la,lo)=>`${Math.abs(la).toFixed(4)}°${la<0?'S':'N'}, ${Math.abs(lo).toFixed(4)}°${lo<0?'W':'E'}`;
 const dm=(v,h)=>{const a=Math.abs(v),d=Math.floor(a);return `${d}° ${((a-d)*60).toFixed(3)}′ ${v<0?h[1]:h[0]}`};
 const rec=document.getElementById('rec');
-if(!/^(US-)?\d{1,12}$/.test(id)){rec.innerHTML='<h1>No wreck chosen</h1><p class="m">Open a wreck from <a href="/">the map</a>.</p>'}
+if(!/^(US-|GL-|FW-)?\d{1,12}$/.test(id)){rec.innerHTML='<h1>No wreck chosen</h1><p class="m">Open a wreck from <a href="/">the map</a>.</p>'}
 else fetch('/d/'+(crc(id)%128)+'.json').then(r=>r.json()).then(o=>{
  const r=o[id];if(!r){rec.innerHTML='<h1>Not found</h1><p class="m">No record with id '+esc(id)+'.</p>';return}
  const m=r.m[0],la=m[0],lo=m[1],name=m[2]||'Unnamed wreck',us=m[5];
  document.title=name+' · Indy';
- rec.innerHTML=`<h1>${esc(name)}</h1><div class="m">${esc(ROLES[m[4]]||'')}${m[6]?' ('+esc(m[6])+')':''}${m[3]?' · sunk '+m[3]:''} · ${us?'NOAA AWOIS '+esc(id.slice(3)):'UKHO '+esc(id)}${m[7]?'<br>Cargo: '+esc(m[7]):''}</div>
+ rec.innerHTML=`<h1>${esc(name)}</h1><div class="m">${esc(ROLES[m[4]]||'')}${m[6]?' ('+esc(m[6])+')':''}${m[3]?' · sunk '+m[3]:''} · ${us===1?'NOAA AWOIS '+esc(id.slice(3)):us===2?'Great Lakes file '+esc(id.slice(3)):us===3?'Well-known wreck':'UKHO '+esc(id)}${m[7]?'<br>Cargo: '+esc(m[7]):''}</div>
  <div class="coords"><b>${la.toFixed(5)}, ${lo.toFixed(5)}</b><br><span class="m">${dm(la,'NS')} · ${dm(lo,'EW')}</span></div>
  <div class="acts"><button id="cpy">Copy coordinates</button><a class="btn" href="/#w=${esc(id)}">Show on the big map</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a><a class="btn" href="https://earth.google.com/web/search/${la},${lo}" target="_blank" rel="noopener">Google Earth</a></div>
  <div class="map" id="map"></div>

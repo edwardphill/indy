@@ -66,10 +66,10 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <header>
 <div class="brand"><img src="logo.svg" alt=""><h1>Indy</h1></div>
 <div></div>
-<div class="figs"><div><b id="fN">–</b><span>wreck records</span></div><div><b id="fL">–</b><span>treasure leads</span></div><div><b id="fO">–</b><span>no recovery on record</span></div></div>
+<div class="figs"><div><b id="fN">–</b><span>wreck records, four sources</span></div><div><b id="fL">–</b><span>treasure leads</span></div><div><b id="fO">–</b><span>no recovery on record</span></div></div>
 </header>
 <section class="ov">
-<div><b>Sources</b>UK Hydrographic Office, 103,244 wreck and obstruction records worldwide (Open Government Licence). NOAA AWOIS, 6,201 US coastal wrecks, 2013 snapshot.</div>
+<div><b>Sources</b>UK Hydrographic Office, 103,244 records worldwide. NOAA AWOIS, 6,201 US coastal wrecks. Great Lakes Shipwreck File, 3,208 mapped losses (positions mostly estimated from place names). 82 well-known wrecks worldwide.</div>
 <div><b>Reading the map</b>Dots are wrecks and obstructions, coloured by date sunk. Gold diamond: the record mentions gold, silver, specie, bullion or ivory. Pale diamond: most of it already recovered.</div>
 <div><b>Opening a record</b>Click any dot for coordinates in two formats, the full UKHO or NOAA text, links to Google Maps and Earth, and the working notes.</div>
 <div><b>Limits</b>Four in five records have no date. "No recovery noted" means the file is silent, not that the wreck is untouched. Positions range from DGPS fixes to 1920s chart scalings; the record says which.</div>
@@ -77,6 +77,7 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <div class="filters" id="filters">
 <div class="fhead"><h2>Filters</h2><span class="m" id="showing"></span><span class="pair"><button class="chip q" data-p="reset">Reset</button><button class="chip q" data-p="clear">Clear map</button></span></div>
 <div class="frow" id="rPre"><span>Quick views</span><span class="pair"></span><span class="chips"><button class="chip q" data-p="gold">Gold &amp; silver cargo</button><button class="chip q" data-p="old">Pre-1850 wrecks</button><button class="chip q" data-p="mil">Military wrecks</button><button class="chip q" data-p="trade">Merchant ships with known cargo</button><button class="chip q" data-p="ww">World wars</button></span></div>
+<div class="frow" id="rSrc"></div>
 <div class="frow" id="rDate"></div>
 <div class="frow" id="rRole"></div>
 <div class="frow" id="rCargo"></div>
@@ -93,7 +94,6 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <label><input type="radio" name="base" value="none"> No base map</label>
 <label><input type="checkbox" id="lSea" checked> OpenSeaMap sea marks</label>
 <label><input type="checkbox" id="lNoaa"> NOAA charts (US)</label>
-<label><input type="checkbox" id="lUS" checked> NOAA wreck points</label>
 <div class="note">Zoom in past about level 8 for sea marks and NOAA charts to appear.</div>
 </div>
 <div class="pop" id="pop"></div>
@@ -117,13 +117,15 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <script src="indy.js"></script>
 <script>
 {
+const SRC=[['UKHO','UK Hydrographic Office'],['NOAA','NOAA AWOIS'],['Great Lakes','Great Lakes Shipwreck File'],['Famous','Well-known wrecks']];let srcOn=[true,true,true,true];
+const srcLabel=(p,id)=>p[8]===1?'NOAA AWOIS '+esc(String(id).slice(3)):p[8]===2?'Great Lakes file '+esc(String(id).slice(3)):p[8]===3?'Well-known wreck':'UKHO '+esc(id);
 const ERAS=[["Date unknown","#8a93a3"],["Before 1850","#c4007a"],["1850–1913","#d9822b"],["WWI","#2b7bd9"],["1919–38","#3a9e8f"],["WWII","#6a4fd9"],["After 1945","#9aa3b2"]];
 const ROLES=["Military","Trade","Passenger","Fishing","Leisure","Work & service","Aircraft","Obstruction / debris","Unknown vessel"];
 const CARGO=["Gold, silver & valuables","Metals & ore","Coal & fuel","Oil & chemicals","Munitions","Food & drink","General goods","Timber & building","Passengers & troops","Ballast (empty)"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let P=[],L_=[],byId={},on=ERAS.map(()=>true),roleOn=ROLES.map((_,i)=>i!==7),cargoSel=0,showUS=true,leadTab='open',sel=null;
+let P=[],L_=[],byId={},on=ERAS.map(()=>true),roleOn=ROLES.map((_,i)=>i!==7),cargoSel=0,leadTab='open',sel=null;
 const pop=document.getElementById('pop');
-const vis=p=>on[p[2]]&&roleOn[p[9]]&&(showUS||!p[8])&&(!cargoSel||(p[10]&cargoSel));
+const vis=p=>on[p[2]]&&roleOn[p[9]]&&srcOn[p[8]]&&(!cargoSel||(p[10]&cargoSel));
 function visLeads(){return L_.filter(l=>leadTab==='all'||(leadTab==='open'?l.r!=='most':leadTab===l.w))}
 
 // ---- map and chart layers
@@ -138,7 +140,6 @@ let base=bases.emod.addTo(map);seamarks.addTo(map);
 document.querySelectorAll('input[name=base]').forEach(r=>r.onchange=()=>{map.removeLayer(base);base=bases[r.value].addTo(map);base.bringToBack&&base.bringToBack()});
 document.getElementById('lSea').onchange=e=>e.target.checked?seamarks.addTo(map):map.removeLayer(seamarks);
 document.getElementById('lNoaa').onchange=e=>e.target.checked?noaa.addTo(map):map.removeLayer(noaa);
-document.getElementById('lUS').onchange=e=>{showUS=e.target.checked;renderFilters();pts.redraw()};
 
 // ---- canvas point layer
 const PointLayer=L.Layer.extend({
@@ -179,7 +180,7 @@ let counts={};fetch('/api/notes?op=counts').then(r=>r.json()).then(j=>{counts=j.
 const LONG=new Set(['Circumstances of loss','Comments','Survey notes','History','Reference']);
 function card(p,head){const id=String(p[7]),la=p[0],lo=p[1];
  pop.innerHTML=`<button class="x" aria-label="Close">×</button>${head}
- <div class="m">${esc(ROLES[p[9]])}${p[6]?' ('+esc(p[6])+')':''}${p[5]?' · sunk '+esc(p[5]):''} · ${p[8]?'NOAA AWOIS '+esc(id.slice(3)):'UKHO '+esc(id)}</div>
+ <div class="m">${esc(ROLES[p[9]])}${p[6]?' ('+esc(p[6])+')':''}${p[5]?' · sunk '+esc(p[5]):''} · ${srcLabel(p,id)}</div>
  <div style="margin-top:6px;font-size:15px"><b>${la.toFixed(5)}, ${lo.toFixed(5)}</b><br><span class="m">${dm(la,'NS')} · ${dm(lo,'EW')}</span></div>
  <div class="acts"><button id="cpy">Copy coordinates</button><button id="zm">Zoom here</button><a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a><a href="https://earth.google.com/web/search/${la},${lo}" target="_blank" rel="noopener">Google Earth</a></div>
  <a class="notes-link" href="/wreck/${esc(id)}">Notes &amp; work this site${counts[id]?' · '+counts[id]+(counts[id]===1?' note':' notes'):''} →</a>
@@ -199,6 +200,7 @@ function mark(){document.querySelectorAll('.lead').forEach(b=>b.classList.toggle
 // ---- filters
 function cnt(f){let n=0;for(const p of P)if(f(p))n++;return n.toLocaleString()}
 function renderFilters(){
+ document.getElementById('rSrc').innerHTML='<span>Source</span><span class="pair"><button class="chip q" data-s="all">All</button></span><span class="chips">'+SRC.map((x,i)=>`<button class="chip" data-s="${i}" aria-pressed="${srcOn[i]}" title="${x[1]}">${x[0]}<small>${cnt(p=>p[8]===i)}</small></button>`).join('')+'</span>';
  const shown=cnt(vis);document.getElementById('showing').innerHTML=`Showing <b>${shown}</b> of ${P.length.toLocaleString()} records`;
  document.getElementById('rDate').innerHTML='<span>Date sunk</span><span class="pair"><button class="chip q" data-d="all">All</button><button class="chip q" data-d="none">None</button><button class="chip q" data-d="dated">Dated</button></span><span class="chips">'+ERAS.map((e,i)=>`<button class="chip" data-e="${i}" aria-pressed="${on[i]}"><i style="background:${e[1]}"></i>${e[0]}<small>${cnt(p=>p[2]===i)}</small></button>`).join('')+'</span>';
  document.getElementById('rRole').innerHTML='<span>Vessel</span><span class="pair"><button class="chip q" data-r="all">All</button><button class="chip q" data-r="none">None</button></span><span class="chips">'+ROLES.map((r,i)=>`<button class="chip" data-r="${i}" aria-pressed="${roleOn[i]}">${r}<small>${cnt(p=>p[9]===i)}</small></button>`).join('')+'</span>';
@@ -211,7 +213,9 @@ document.getElementById('filters').addEventListener('click',e=>{const b=e.target
   if(d.p==='mil'){roleOn=ROLES.map((_,i)=>i===0)}
   if(d.p==='trade'){roleOn=ROLES.map((_,i)=>i===1);cargoSel=(1<<10)-1-(1<<9)}
   if(d.p==='ww'){on=ERAS.map((_,i)=>i===3||i===5)}
-  if(d.p==='clear'){on=ERAS.map(()=>false);roleOn=ROLES.map(()=>false)}}
+  if(d.p==='clear'){on=ERAS.map(()=>false);roleOn=ROLES.map(()=>false)}
+  if(d.p==='reset')srcOn=srcOn.map(()=>true)}
+ else if(d.s){if(d.s==='all')srcOn=srcOn.map(()=>true);else srcOn[+d.s]=!srcOn[+d.s]}
  else if(d.d){on=ERAS.map((_,i)=>d.d==='all'||(d.d==='none'?false:i!==0))}
  else if(d.e!==undefined){on[+d.e]=!on[+d.e]}
  else if(d.r){if(d.r==='all'||d.r==='none')roleOn=roleOn.map(()=>d.r==='all');else roleOn[+d.r]=!roleOn[+d.r]}
