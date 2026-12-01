@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/lib/leaflet.css"><script src="/lib/leaflet.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#0d1117);--ink:light-dark(#141821,#e7e9ee);--mute:light-dark(#5d6573,#9aa3b2);--line:light-dark(#dfe1e5,#252c38);--sea:light-dark(#eef3f6,#111823);--mag:light-dark(#c4007a,#ff4fb3);--card:light-dark(#fff,#151b25);--hat:#6b4423}
+:root{color-scheme:light only;--bg:#fbfbf8;--ink:#141821;--mute:#5d6573;--line:#dfe1e5;--sea:#eef3f6;--mag:#c4007a;--card:#fff;--hat:#6b4423}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
@@ -20,7 +20,7 @@ h2{font:700 20px/1.2 Archivo,sans-serif;margin:24px 0 8px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
 button,.btn{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 button.lnk{border:0;background:none;padding:0;min-height:0;text-decoration:underline;font-weight:600}
-button.on{border-color:var(--mag);background:light-dark(#fbeef6,#2a1422)}
+button.on{border-color:var(--mag);background:#fbeef6}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
 .map{height:300px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--sea)}
 dl{margin:8px 0 0;display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;font-size:15px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
@@ -37,7 +37,7 @@ form.note{display:grid;gap:8px}form.note .row{display:grid;grid-template-columns
 .note-item{border-top:1px solid var(--line);padding:12px 0}.note-item:first-child{border-top:0}
 .note-item .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px}.note-item .h b{font:700 15px Archivo,sans-serif}
 .kind{font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--mute)}
-.kind.source{background:light-dark(#e3effa,#15304a);color:light-dark(#1b4f8a,#9cc8f5)}.kind.log{background:light-dark(#e2f3ee,#143a30);color:light-dark(#1d6b55,#8fd9c0)}.kind.question{background:light-dark(#fff1d6,#4a3410);color:light-dark(#8a5a00,#ffd27a)}.kind.theory{background:light-dark(#f6d9ea,#4a1f38);color:light-dark(#7a0050,#ffc2e4)}
+.kind.source{background:#e3effa;color:#1b4f8a}.kind.log{background:#e2f3ee;color:#1d6b55}.kind.question{background:#fff1d6;color:#8a5a00}.kind.theory{background:#f6d9ea;color:#7a0050}
 .note-item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.note-item .f{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
 .note-item .f button{min-height:30px;padding:2px 9px;font-size:13px}
 .hidden-note{opacity:.5}
