@@ -3,10 +3,14 @@
   "framework": null,
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/wreck/:id", "destination": "/wreck.html" }
+    { "source": "/wreck/:id", "destination": "/wreck.html" },
+    { "source": "/mcp", "destination": "/api/mcp" }
   ],
+  "functions": { "api/mcp.js": { "maxDuration": 30 } },
   "headers": [
-    { "source": "/d/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
-    { "source": "/wrecks.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+    { "source": "/d/(.*)", "functions": { "api/mcp.js": { "maxDuration": 30 } },
+  "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+    { "source": "/wrecks.json", "functions": { "api/mcp.js": { "maxDuration": 30 } },
+  "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
   ]
 }

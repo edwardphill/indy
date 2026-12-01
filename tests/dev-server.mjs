@@ -10,6 +10,7 @@ http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
   const raw = Buffer.concat(chunks).toString();
   const r = { setHeader: (k, v) => res.setHeader(k, v), status: (s) => ({ json: (j) => { res.writeHead(s, { "Content-Type": "application/json" }); res.end(JSON.stringify(j)); } }) };
+  if (p === "/mcp") p = "/api/mcp";
   if (p.startsWith("/api/")) { const fn = apis[p.slice(5)]; if (!fn) { res.writeHead(404); return res.end(); }
     return fn({ method: req.method, headers: req.headers, query: Object.fromEntries(url.searchParams), body: raw, socket: req.socket }, r); }
   if (/^\/wreck\/[^/]+$/.test(p)) p = "/wreck.html"; if (p === "/") p = "/index.html";

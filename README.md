@@ -23,6 +23,22 @@ POSTGRES_URL=postgres://… node tests/dev-server.mjs 3000
 
 Tests (need a local Postgres database): `PG="-h localhost -U postgres indy_test" npm test`
 
+## MCP server (use Indy from Claude, Cursor or any MCP client)
+
+The site is also an MCP server at `/mcp` (Streamable HTTP, stateless, no auth for reads). Tools: `search_wrecks`, `get_wreck`, `wrecks_near`, `treasure_leads`, `recent_notes`, `sources`, and for writing, `sign_in` (returns a token), `add_note`, `claim_site`.
+
+Setup, once, after the first deploy:
+
+1. Load the records into Postgres. On your machine, in this folder:
+   ```
+   npm install
+   POSTGRES_URL='postgres://…' npm run load
+   ```
+   Use the same pooled Supabase URL Vercel has. It creates `indy_wrecks` (112,699 rows) and takes a minute or two. Re-run whenever the data files change.
+2. In Claude: Settings → Connectors → Add custom connector → URL `https://<your-site>/mcp`, no auth. Then ask things like "what East Indiamen went down off South Africa before 1800 with cargo recorded?" or "add a note to wreck 3465 saying…" (Claude will call `sign_in` first and keep the token).
+
+Test locally: `PG="-h localhost -U postgres indy_test" npm run load` then `node tests/mcp.test.mjs`.
+
 ## How sign-in works
 
 No passwords. The first time someone posts, they type a name; the server gives that device a session token (localStorage `indy-auth`). They can change the name or sign out. Rate limits on names, notes and likes; a hidden "website" field catches bots. Reports go to `indy_reports`; admins (ADMIN_IDS) can hide, unhide or delete.

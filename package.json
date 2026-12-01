@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Indy: wreck map with working notes per site.",
-  "scripts": { "test": "node tests/api.test.mjs", "dev": "node tests/dev-server.mjs" },
+  "scripts": { "test": "node tests/api.test.mjs && node tests/mcp.test.mjs", "dev": "node tests/dev-server.mjs", "load": "node scripts/load-wrecks.mjs" },
   "dependencies": { "postgres": "^3.4.5" },
   "engines": { "node": "22.x" }
 }
