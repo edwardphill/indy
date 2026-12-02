@@ -66,10 +66,10 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <header>
 <div class="brand"><img src="logo.svg" alt=""><h1>Indy</h1></div>
 <div></div>
-<div class="figs"><div><b id="fN">–</b><span>wreck records, four sources</span></div><div><b id="fL">–</b><span>treasure leads</span></div><div><b id="fO">–</b><span>no recovery on record</span></div></div>
+<div class="figs"><div><b id="fN">–</b><span>wreck records, five sources</span></div><div><b id="fL">–</b><span>treasure leads</span></div><div><b id="fO">–</b><span>no recovery on record</span></div></div>
 </header>
 <section class="ov">
-<div><b>Sources</b>UK Hydrographic Office, 103,244 records worldwide. NOAA AWOIS, 6,201 US coastal wrecks. Great Lakes Shipwreck File, 3,208 mapped losses (positions mostly estimated from place names). 82 well-known wrecks worldwide.</div>
+<div><b>Sources</b>UK Hydrographic Office, 103,244 records worldwide. NOAA AWOIS, 6,201 US coastal wrecks. Great Lakes Shipwreck File, 3,208 mapped losses, and Nova Scotia's provincial database, 3,211 mapped (both with positions estimated from place names). 82 well-known wrecks worldwide.</div>
 <div><b>Reading the map</b>Dots are wrecks and obstructions, coloured by date sunk. Gold diamond: the record mentions gold, silver, specie, bullion or ivory. Pale diamond: most of it already recovered.</div>
 <div><b>Opening a record</b>Click any dot for coordinates in two formats, the full UKHO or NOAA text, links to Google Maps and Earth, and the working notes.</div>
 <div><b>Limits</b>Four in five records have no date. "No recovery noted" means the file is silent, not that the wreck is untouched. Positions range from DGPS fixes to 1920s chart scalings; the record says which.</div>
@@ -117,8 +117,8 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <script src="indy.js"></script>
 <script>
 {
-const SRC=[['UKHO','UK Hydrographic Office'],['NOAA','NOAA AWOIS'],['Great Lakes','Great Lakes Shipwreck File'],['Famous','Well-known wrecks']];let srcOn=[true,true,true,true];
-const srcLabel=(p,id)=>p[8]===1?'NOAA AWOIS '+esc(String(id).slice(3)):p[8]===2?'Great Lakes file '+esc(String(id).slice(3)):p[8]===3?'Well-known wreck':'UKHO '+esc(id);
+const SRC=[['UKHO','UK Hydrographic Office'],['NOAA','NOAA AWOIS'],['Great Lakes','Great Lakes Shipwreck File'],['Famous','Well-known wrecks'],['Nova Scotia','Nova Scotia Marine Heritage Shipwrecks Database']];let srcOn=[true,true,true,true,true];
+const srcLabel=(p,id)=>p[8]===1?'NOAA AWOIS '+esc(String(id).slice(3)):p[8]===2?'Great Lakes file '+esc(String(id).slice(3)):p[8]===3?'Well-known wreck':p[8]===4?'Nova Scotia DB '+esc(String(id).slice(3)):'UKHO '+esc(id);
 const ERAS=[["Date unknown","#8a93a3"],["Before 1850","#c4007a"],["1850–1913","#d9822b"],["WWI","#2b7bd9"],["1919–38","#3a9e8f"],["WWII","#6a4fd9"],["After 1945","#9aa3b2"]];
 const ROLES=["Military","Trade","Passenger","Fishing","Leisure","Work & service","Aircraft","Obstruction / debris","Unknown vessel"];
 const CARGO=["Gold, silver & valuables","Metals & ore","Coal & fuel","Oil & chemicals","Munitions","Food & drink","General goods","Timber & building","Passengers & troops","Ballast (empty)"];
