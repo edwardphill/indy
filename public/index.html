@@ -3,7 +3,7 @@
 <title>Indy wreck finder</title>
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="lib/leaflet.css">
-<script src="lib/leaflet.js"></script>
+<script src="lib/leaflet.js"></script><script src="sketch.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 
 <style>
@@ -38,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--mag);outline-of
 .layers input{width:18px;height:18px;margin:0;accent-color:var(--mag)}
 .layers .note{font-size:12px;color:var(--mute);line-height:1.3}
 .pop{position:absolute;left:12px;bottom:12px;z-index:800;max-width:min(420px,calc(100% - 24px));max-height:calc(100% - 60px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;box-shadow:0 6px 24px #0003;display:none}
+.sk{margin:8px 0 2px;padding:6px 8px 4px;border:1px solid var(--line);border-radius:8px;background:#fbf8f2}.sk svg{display:block;max-height:96px}.sk figcaption{font-size:11px;color:var(--mute);margin-top:2px;line-height:1.3}.layers .lh{display:flex;justify-content:space-between;align-items:center;gap:8px}.layers .lh button,.fhead .fmin{min-height:28px;height:28px;padding:0 8px;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}.layers.min>*:not(.lh){display:none}.layers.min{padding:6px 10px;display:block}.filters.min>*:not(.fhead){display:none}.filters.min .fhead{border-bottom:0;padding-bottom:0}
 .pop h3{margin:0 0 4px;font:700 18px/1.2 Archivo,sans-serif;padding-right:36px}.pop .m{color:var(--mute);font-size:13px}
 .pop .x{position:absolute;right:6px;top:6px;min-height:36px;width:36px;padding:0;border:0;background:none;font-size:20px}
 .pop .acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pop .acts a,.pop .acts button{font:600 13px 'Source Sans 3',sans-serif;min-height:34px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
@@ -75,7 +76,7 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <div><b>Limits</b>Four in five records have no date. "No recovery noted" means the file is silent, not that the wreck is untouched. Positions range from DGPS fixes to 1920s chart scalings; the record says which.</div>
 </section>
 <div class="filters" id="filters">
-<div class="fhead"><h2>Filters</h2><span class="m" id="showing"></span><span class="pair"><button class="chip q" data-p="reset">Reset</button><button class="chip q" data-p="clear">Clear map</button></span></div>
+<div class="fhead"><h2>Filters</h2><span class="m" id="showing"></span><span class="pair"><button class="chip q" data-p="reset">Reset</button><button class="chip q" data-p="clear">Clear map</button><button type="button" class="fmin" id="fmin">Hide</button></span></div>
 <div class="frow" id="rPre"><span>Quick views</span><span class="pair"></span><span class="chips"><button class="chip q" data-p="gold">Gold &amp; silver cargo</button><button class="chip q" data-p="old">Pre-1850 wrecks</button><button class="chip q" data-p="mil">Military wrecks</button><button class="chip q" data-p="trade">Merchant ships with known cargo</button><button class="chip q" data-p="ww">World wars</button></span></div>
 <div class="frow" id="rSrc"></div>
 <div class="frow" id="rDate"></div>
@@ -87,8 +88,8 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <div id="map"></div>
 <div class="loading" id="ld">Loading wreck positions…</div>
 <div class="legend" id="legend"></div>
-<div class="layers">
-<b>Chart layers</b>
+<div class="layers" id="layers">
+<div class="lh"><b>Chart layers</b><button type="button" id="lmin" aria-label="Minimise chart layers">–</button></div>
 <label><input type="radio" name="base" value="emod" checked> EMODnet seabed</label>
 <label><input type="radio" name="base" value="osm"> OpenStreetMap</label>
 <label><input type="radio" name="base" value="none"> No base map</label>
@@ -115,6 +116,15 @@ input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:40px;width:10
 <p>Sources: UK Hydrographic Office, Wrecks and Obstructions, Open Government Licence v3.0 · NOAA Office of Coast Survey AWOIS · Base map © EMODnet Bathymetry Consortium / GEBCO · Sea marks © OpenSeaMap contributors, ODbL · NOAA Chart Display Service · © OpenStreetMap contributors.</p>
 </section>
 <script src="indy.js"></script>
+<script>
+(function(){const L=document.getElementById('layers'),F=document.getElementById('filters'),lb=document.getElementById('lmin'),fb=document.getElementById('fmin');
+let st={};try{st=JSON.parse(localStorage.getItem('indy-ui')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('indy-ui',JSON.stringify(st))}catch(e){}}
+function setL(m){L.classList.toggle('min',m);lb.textContent=m?'Layers ▸':'–';lb.setAttribute('aria-label',m?'Show chart layers':'Minimise chart layers');L.querySelector('.lh b').style.display=m?'none':'';st.layersMin=m;save()}
+function setF(m){F.classList.toggle('min',m);fb.textContent=m?'Show filters':'Hide';st.filtersMin=m;save()}
+lb.onclick=()=>setL(!L.classList.contains('min'));fb.onclick=()=>setF(!F.classList.contains('min'));
+setL(!!st.layersMin);setF(!!st.filtersMin);})();
+</script>
 <script>
 {
 const SRC=[['UKHO','UK Hydrographic Office'],['NOAA','NOAA AWOIS'],['Great Lakes','Great Lakes Shipwreck File'],['Famous','Well-known wrecks'],['Nova Scotia','Nova Scotia Marine Heritage Shipwrecks Database']];let srcOn=[true,true,true,true,true];
@@ -184,6 +194,7 @@ function card(p,head){const id=String(p[7]),la=p[0],lo=p[1];
  <div style="margin-top:6px;font-size:15px"><b>${la.toFixed(5)}, ${lo.toFixed(5)}</b><br><span class="m">${dm(la,'NS')} · ${dm(lo,'EW')}</span></div>
  <div class="acts"><button id="cpy">Copy coordinates</button><button id="zm">Zoom here</button><a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a><a href="https://earth.google.com/web/search/${la},${lo}" target="_blank" rel="noopener">Google Earth</a></div>
  <a class="notes-link" href="/wreck/${esc(id)}">Notes &amp; work this site${counts[id]?' · '+counts[id]+(counts[id]===1?' note':' notes'):''} →</a>
+ ${vesselSketch(p[6],p[4],p[9],p[5])}${vesselImageLinks(p[4],p[5])?'<div class="acts">'+vesselImageLinks(p[4],p[5])+'</div>':''}
  <div id="det" class="m">Loading full record…</div>`;
  pop.style.display='block';
  pop.querySelector('.x').onclick=()=>{pop.style.display='none';sel=null;mark();pts.redraw()};
