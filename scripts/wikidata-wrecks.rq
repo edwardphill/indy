@@ -1,0 +1,16 @@
+# Shipwrecks with coordinates from Wikidata (CC0). Paste into https://query.wikidata.org
+# and download as CSV. Untested from the build sandbox (no internet there): check the row
+# count before loading. Bounding boxes match docs/coverage-sources.md.
+SELECT ?item ?itemLabel ?lat ?lon ?date ?typeLabel WHERE {
+  ?item wdt:P31/wdt:P279* wd:Q852190 ;        # instance of (a subclass of) shipwreck
+        p:P625/psv:P625 [ wikibase:geoLatitude ?lat ; wikibase:geoLongitude ?lon ] .
+  OPTIONAL { ?item wdt:P793 ?ev . ?ev wdt:P585 ?date . }
+  OPTIONAL { ?item wdt:P31 ?type . }
+  FILTER(
+    (?lat > -36 && ?lat < 38 && ?lon > -20 && ?lon < 52) ||   # Africa
+    (?lat > 9   && ?lat < 27 && ?lon > -90 && ?lon < -59) ||  # Caribbean
+    (?lat > 5   && ?lat < 25 && ?lon > 66  && ?lon < 92) ||   # India
+    (?lat > 18  && ?lat < 41 && ?lon > 105 && ?lon < 125)     # China
+  )
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}
