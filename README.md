@@ -68,3 +68,5 @@ No passwords. The first time someone posts, they type a name; the server gives t
 - `public/lib/` – Leaflet 1.9.4 (BSD-2)
 
 Data: UKHO Wrecks and Obstructions (OGL v3); NOAA AWOIS 2013 snapshot (public domain).
+
+Adding Wikidata wrecks (CC0, source `wikidata`, ids `WD-<Q number>`): run `scripts/wikidata-wrecks.rq` on query.wikidata.org, download CSV, then `node scripts/wikidata-wrecks.mjs query.csv --dry-run` to see counts, the same without `--dry-run` to write `public/wrecks.json` and `public/d/`, and `npm run load`. Items already in Indy under the same name within 1 km are skipped; re-running replaces the earlier Wikidata rows.

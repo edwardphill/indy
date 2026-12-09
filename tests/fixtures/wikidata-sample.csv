@@ -1,0 +1,7 @@
+item,itemLabel,lat,lon,date,typeLabel
+http://www.wikidata.org/entity/Q100,Grosvenor,-31.38,29.9,1782-08-04T00:00:00Z,East Indiaman
+http://www.wikidata.org/entity/Q100,Grosvenor,-31.38,29.9,1782-08-04T00:00:00Z,shipwreck
+http://www.wikidata.org/entity/Q101,HMS Birkenhead,-34.63,19.3,1852-02-26T00:00:00Z,troopship
+http://www.wikidata.org/entity/Q102,Q102,10.1,-80.2,,shipwreck
+http://www.wikidata.org/entity/Q103,"Nuestra Señora de Atocha, the",24.52,-82.0,1622-09-06T00:00:00Z,galleon
+http://www.wikidata.org/entity/Q104,Nanhai One,21.6,111.8,,junk
