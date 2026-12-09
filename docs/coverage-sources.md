@@ -35,4 +35,6 @@ China and India have no open national wreck register that turned up; Wikidata an
 1. Run `scripts/wikidata-wrecks.rq` on query.wikidata.org, download CSV.
 2. If it's worth it, add a `src` value for Wikidata in `public/wrecks.json` (UKHO = 0, NOAA = 1) and a converter that drops items already within ~1 km of a UKHO point with the same name, then `npm run load`.
 
+Step 2's converter now exists: `scripts/wikidata-wrecks.mjs` (source 5, `wikidata`), tested on a fixture in `tests/wikidata.test.mjs`. Only step 1, downloading the CSV, is left.
+
 Not done here: no network in the build sandbox, so the Wikidata query and the Zenodo CSV were not run or opened.

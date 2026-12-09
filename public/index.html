@@ -127,8 +127,8 @@ setL(!!st.layersMin);setF(!!st.filtersMin);})();
 </script>
 <script>
 {
-const SRC=[['UKHO','UK Hydrographic Office'],['NOAA','NOAA AWOIS'],['Great Lakes','Great Lakes Shipwreck File'],['Famous','Well-known wrecks'],['Nova Scotia','Nova Scotia Marine Heritage Shipwrecks Database']];let srcOn=[true,true,true,true,true];
-const srcLabel=(p,id)=>p[8]===1?'NOAA AWOIS '+esc(String(id).slice(3)):p[8]===2?'Great Lakes file '+esc(String(id).slice(3)):p[8]===3?'Well-known wreck':p[8]===4?'Nova Scotia DB '+esc(String(id).slice(3)):'UKHO '+esc(id);
+const SRC=[['UKHO','UK Hydrographic Office'],['NOAA','NOAA AWOIS'],['Great Lakes','Great Lakes Shipwreck File'],['Famous','Well-known wrecks'],['Nova Scotia','Nova Scotia Marine Heritage Shipwrecks Database'],['Wikidata','Wikidata shipwreck items (CC0)']];let srcOn=[true,true,true,true,true,true];
+const srcLabel=(p,id)=>p[8]===1?'NOAA AWOIS '+esc(String(id).slice(3)):p[8]===2?'Great Lakes file '+esc(String(id).slice(3)):p[8]===3?'Well-known wreck':p[8]===4?'Nova Scotia DB '+esc(String(id).slice(3)):p[8]===5?'Wikidata Q'+esc(String(id).slice(3)):'UKHO '+esc(id);
 const ERAS=[["Date unknown","#8a93a3"],["Before 1850","#c4007a"],["1850–1913","#d9822b"],["WWI","#2b7bd9"],["1919–38","#3a9e8f"],["WWII","#6a4fd9"],["After 1945","#9aa3b2"]];
 const ROLES=["Military","Trade","Passenger","Fishing","Leisure","Work & service","Aircraft","Obstruction / debris","Unknown vessel"];
 const CARGO=["Gold, silver & valuables","Metals & ore","Coal & fuel","Oil & chemicals","Munitions","Food & drink","General goods","Timber & building","Passengers & troops","Ballast (empty)"];

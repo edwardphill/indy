@@ -23,7 +23,7 @@ const TOOLS = [
       bbox: { type: "array", items: { type: "number" }, minItems: 4, maxItems: 4, description: "[south, west, north, east] in decimal degrees" },
       named_only: { type: "boolean", description: "Skip unnamed contacts and obstructions" },
       treasure_leads_only: { type: "boolean" }, limit: { type: "integer", minimum: 1, maximum: 50 } } } },
-  { name: "get_wreck", description: "Full record for one wreck id (e.g. 3465, US-2879, GL-770, FW-1, NS-12): every field from the source file, plus the working notes people have posted on it.",
+  { name: "get_wreck", description: "Full record for one wreck id (e.g. 3465, US-2879, GL-770, FW-1, NS-12, WD-12345): every field from the source file, plus the working notes people have posted on it.",
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
   { name: "wrecks_near", description: "Wrecks within a radius of a point, nearest first (max 500 km, 50 rows).",
     inputSchema: { type: "object", properties: { lat: { type: "number" }, lon: { type: "number" }, radius_km: { type: "number", default: 25 }, named_only: { type: "boolean" }, limit: { type: "integer" } }, required: ["lat", "lon"] } },
@@ -39,7 +39,7 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { token: { type: "string" }, wreck_id: { type: "string" }, working: { type: "boolean", default: true } }, required: ["token", "wreck_id"] } },
 ];
 
-const wreckId = (v) => { const id = str(v, 24); if (!/^(US-|GL-|FW-|NS-)?\d{1,12}$/.test(id)) throw new HttpError(400, "That wreck id isn't valid."); return id; };
+const wreckId = (v) => { const id = str(v, 24); if (!/^(US-|GL-|FW-|NS-|WD-)?\d{1,12}$/.test(id)) throw new HttpError(400, "That wreck id isn't valid."); return id; };
 async function userFromToken(tok) {
   const t = str(tok, 200); if (!t) throw new HttpError(401, "Call sign_in first and pass its token.");
   const [u] = await q("select u.id, u.name from indy_sessions s join indy_users u on u.id = s.user_id where s.token_hash = $1", [sha(t)]);

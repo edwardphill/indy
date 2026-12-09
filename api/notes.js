@@ -14,7 +14,7 @@ import { ensureSchema, q } from "../lib/db.js";
 import { requireUser, currentUser, limit, newId, isAdmin } from "../lib/auth.js";
 
 const KINDS = ["note", "source", "log", "question", "theory"];
-const wreckId = (v) => { const id = str(v, 24); if (!/^(US-|GL-|FW-)?\d{1,12}$/.test(id)) throw new HttpError(400, "That wreck id isn't valid."); return id; };
+const wreckId = (v) => { const id = str(v, 24); if (!/^(US-|GL-|FW-|NS-|WD-)?\d{1,12}$/.test(id)) throw new HttpError(400, "That wreck id isn't valid."); return id; };
 const linkOf = (v) => { const l = str(v, 500); if (!l) return ""; if (!/^https?:\/\/[^\s]+$/i.test(l)) throw new HttpError(400, "A link has to start with http:// or https://."); return l; };
 
 async function notesFor(wreck, user) {
